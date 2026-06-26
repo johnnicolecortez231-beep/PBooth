@@ -302,4 +302,296 @@
         const txtGrain = document.getElementById('val-grain');
         const txtScanlines = document.getElementById('val-scanlines');
         
-        const lblLiveClock = document.getElem
+        const lblLiveClock = document.getElementById('live-clock');
+        const lblHardwareLabel = document.getElementById('hardware-label');
+        const lblTelemetryFilter = document.getElementById('telemetry-filter-label');
+        const lblTelemetryCounter = document.getElementById('telemetry-counter');
+        const lblGalleryCounter = document.getElementById('gallery-counter-label');
+        const lblFilterBadge = document.getElementById('filter-badge');
+
+        const layerScanlines = document.getElementById('fx-scanlines');
+        const layerNoise = document.getElementById('fx-noise');
+
+        let totalCapturedPlatesCount = 0;
+        let internalDatabaseStorageCache = [];
+        let currentFacingMode = "user"; // State tracker para sa Mobile Front/Back dynamic toggle
+        let activeMediaStream = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeSystemClockRuntime();
+            establishHardwareVideoCaptureChannel();
+            synchronizeProcessorSettings();
+            restoreDatabaseCachedFiles();
+            configureGlobalKeyboardListeners();
+        });
+
+        function initializeSystemClockRuntime() {
+            setInterval(() => {
+                const currentDate = new Date();
+                lblLiveClock.innerText = currentDate.toTimeString().split(' ')[0];
+            }, 1000);
+        }
+function establishHardwareVideoCaptureChannel() {
+            if (activeMediaStream) {
+                activeMediaStream.getTracks().forEach(track => track.stop());
+            }
+
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                const constraintConfiguration = {
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: currentFacingMode
+                    },
+                    audio: false
+                };
+
+                navigator.mediaDevices.getUserMedia(constraintConfiguration)
+                    .then(mediaStreamPayload => {
+                        activeMediaStream = mediaStreamPayload;
+                        hardwareStreamNode.srcObject = mediaStreamPayload;
+                        
+                        // I-mirror lang ang video kapag Selfie Camera (user mode) ang gamit
+                        if (currentFacingMode === "user") {
+                            hardwareStreamNode.style.transform = "scaleX(-1)";
+                        } else {
+                            hardwareStreamNode.style.transform = "none";
+                        }
+
+                        lblHardwareLabel.innerText = `ACTIVE: ${currentFacingMode.toUpperCase()}_CAM`;
+                        
+                        const trackSettings = mediaStreamPayload.getVideoTracks()[0].getSettings();
+                        if(trackSettings && trackSettings.width) {
+                            document.getElementById('telemetry-resolution').innerText = `RAW: ${trackSettings.width}x${trackSettings.height}`;
+                        }
+                    })
+                    .catch(hardwareInterlockFault => {
+                        console.error(hardwareInterlockFault);
+                        lblHardwareLabel.innerText = "HARDWARE VIRTUALIZED FALLBACK";
+                    });
+            }
+}
+        function toggleCameraFacingMode() {
+            currentFacingMode = (currentFacingMode === "user") ? "environment" : "user";
+            establishHardwareVideoCaptureChannel();
+        }
+
+        function synchronizeProcessorSettings() {
+            const brightness = sliderBrightness.value;
+            const contrast = sliderContrast.value;
+            const saturation = sliderSaturation.value;
+            const grainValue = sliderGrain.value;
+            const scanlineOpacity = sliderScanlines.value;
+            const selectedFormula = controlFilterFormula.value;
+
+            txtBrightness.innerText = `${brightness}%`;
+            txtContrast.innerText = `${contrast}%`;
+            txtSaturation.innerText = `${saturation}%`;
+            txtGrain.innerText = `${grainValue}%`;
+            txtScanlines.innerText = `${scanlineOpacity}%`;
+
+            layerScanlines.style.opacity = (scanlineOpacity / 100);
+            layerNoise.style.opacity = (grainValue / 100);
+
+            let cssFilterConstructValue = "";
+            lblFilterBadge.innerText = selectedFormula.toUpperCase();
+
+            switch(selectedFormula) {
+                case 'daguerreotype':
+                    cssFilterConstructValue = `sepia(0.85) brightness(${brightness / 100}) contrast(${contrast / 100}) saturate(${saturation / 100}) hue-rotate(-10deg)`;
+                    lblTelemetryFilter.innerText = "SILVR_SEPIA_1898";
+                    break;
+                case 'noir':
+                    cssFilterConstructValue = `grayscale(1) brightness(${brightness / 100}) contrast(${(contrast / 100) * 1.3})`;
+                    lblTelemetryFilter.innerText = "MONO_NOIR_1920";
+                    break;
+                case 'cyanotype':
+                    cssFilterConstructValue = `sepia(0.6) hue-rotate(190deg) saturate(${(saturation / 100) * 1.3}) brightness(${brightness / 100})`;
+                    lblTelemetryFilter.innerText = "CYANOTYPE_1842";
+                    break;
+                case 'faded-archive':
+                    cssFilterConstructValue = `contrast(${(contrast / 100) * 0.8}) saturate(${(saturation / 100) * 0.5}) sepia(0.15)`;
+                    lblTelemetryFilter.innerText = "FADED_ARCHIVE";
+                    break;
+                case 'raw-bypass':
+                    cssFilterConstructValue = "none";
+                    lblTelemetryFilter.innerText = "RAW_BYPASS";
+                    break;
+            }
+            hardwareStreamNode.style.filter = cssFilterConstructValue;
+        }
+
+        function configureGlobalKeyboardListeners() {
+            window.addEventListener('keydown', e => {
+                if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+                    e.preventDefault();
+                    executeImageCaptureSequence();
+                }
+            });
+        }
+
+        function executeImageCaptureSequence() {
+            flashOverlayElement.style.opacity = '1';
+            setTimeout(() => { flashOverlayElement.style.opacity = '0'; }, 110);
+
+            if (!canvasRenderingContext) return;
+            canvasRenderingContext.clearRect(0, 0, processingCanvasNode.width, processingCanvasNode.height);
+
+            canvasRenderingContext.save();
+            // Pantay na pag-mirror base sa anong camera window mode ang active sa phone
+            if (currentFacingMode === "user") {
+                canvasRenderingContext.translate(processingCanvasNode.width, 0);
+                canvasRenderingContext.scale(-1, 1);
+            }
+            
+            try {
+                canvasRenderingContext.drawImage(hardwareStreamNode, 0, 0, processingCanvasNode.width, processingCanvasNode.height);
+            } catch (e) {
+                canvasRenderingContext.fillStyle = "#1c1917";
+                canvasRenderingContext.fillRect(0,0, processingCanvasNode.width, processingCanvasNode.height);
+            }
+            canvasRenderingContext.restore();
+
+            let targetImageBitmapData = canvasRenderingContext.getImageData(0, 0, processingCanvasNode.width, processingCanvasNode.height);
+            let pixelDataBufferChannel = targetImageBitmapData.data;
+            const lengthBuffer = pixelDataBufferChannel.length;
+
+            const userBrightnessMod = parseFloat(sliderBrightness.value) / 100;
+            const userContrastMod = parseFloat(sliderContrast.value) / 100;
+            const selectedFormulaCode = controlFilterFormula.value;
+            const randomGrainIntensity = parseFloat(sliderGrain.value);
+
+            for (let pointerOffset = 0; pointerOffset < lengthBuffer; pointerOffset += 4) {
+                let r = pixelDataBufferChannel[pointerOffset];
+                let g = pixelDataBufferChannel[pointerOffset + 1];
+                let b = pixelDataBufferChannel[pointerOffset + 2];
+
+                if (selectedFormulaCode === 'daguerreotype') {
+                    let tr = (r * 0.393) + (g * 0.769) + (b * 0.189);
+                    let tg = (r * 0.349) + (g * 0.686) + (b * 0.168);
+                    let tb = (r * 0.272) + (g * 0.534) + (b * 0.131);
+                    r = tr; g = tg; b = tb;
+                } else if (selectedFormulaCode === 'noir') {
+                    let gray = (r * 0.299) + (g * 0.587) + (b * 0.114);
+                    r = gray; g = gray; b = gray;
+                } else if (selectedFormulaCode === 'cyanotype') {
+                    let gray = (r * 0.3) + (g * 0.59) + (b * 0.11);
+                    r = gray * 0.2; g = gray * 0.4; b = gray * 0.8;
+        }
+                r *= userBrightnessMod; g *= userBrightnessMod; b *= userBrightnessMod;
+                r = (((r / 255) - 0.5) * userContrastMod + 0.5) * 255;
+                g = (((g / 255) - 0.5) * userContrastMod + 0.5) * 255;
+                b = (((b / 255) - 0.5) * userContrastMod + 0.5) * 255;
+
+                if (randomGrainIntensity > 0) {
+                    let noise = (Math.random() - 0.5) * (randomGrainIntensity * 3);
+                    r += noise; g += noise; b += noise;
+                }
+
+                pixelDataBufferChannel[pointerOffset]     = Math.min(255, Math.max(0, r));
+                pixelDataBufferChannel[pointerOffset + 1] = Math.min(255, Math.max(0, g));
+                pixelDataBufferChannel[pointerOffset + 2] = Math.min(255, Math.max(0, b));
+            }
+
+            canvasRenderingContext.putImageData(targetImageBitmapData, 0, 0);
+            injectGraphicBrandingWatermarksOntoCanvasFrame();
+
+            const processedBase64DataURL = processingCanvasNode.toDataURL('image/jpeg', 0.85);
+            totalCapturedPlatesCount++;
+            
+            const plateMetadataPayload = {
+                id: `HACIENDA_PLATE_${Date.now()}`,
+                index: totalCapturedPlatesCount,
+                dataUrl: processedBase64DataURL,
+                timestamp: "APRIL 21, 1898"
+            };
+
+            internalDatabaseStorageCache.unshift(plateMetadataPayload);
+            commitDatabaseEntriesToLocalStorageMemory();
+            injectImageNodeToApplicationGalleryStrip(plateMetadataPayload, true);
+            updateUIAnalyticsCountersDisplay();
+        }
+
+        function injectGraphicBrandingWatermarksOntoCanvasFrame() {
+            canvasRenderingContext.fillStyle = "rgba(10, 8, 7, 0.5)";
+            canvasRenderingContext.fillRect(0, processingCanvasNode.height - 60, processingCanvasNode.width, 60);
+            canvasRenderingContext.font = "bold 16px 'Courier New', monospace";
+            canvasRenderingContext.fillStyle = "rgba(194, 120, 3, 0.8)";
+            canvasRenderingContext.fillText(inputStampMain.value.toUpperCase(), 25, processingCanvasNode.height - 35);
+            canvasRenderingContext.font = "10px 'Courier New', monospace";
+            canvasRenderingContext.fillStyle = "rgba(139, 92, 26, 0.7)";
+            canvasRenderingContext.fillText(inputStampSub.value.toUpperCase(), 25, processingCanvasNode.height - 18);
+                     }
+        function injectImageNodeToApplicationGalleryStrip(plateObjectDataPayload, prependInsertModeFlag = false) {
+            if (galleryPlaceholderElement && galleryPlaceholderElement.parentNode) {
+                galleryPlaceholderElement.remove();
+            }
+
+            const frameAnchorCardNode = document.createElement('a');
+            frameAnchorCardNode.href = plateObjectDataPayload.dataUrl;
+            frameAnchorCardNode.download = `Hacienda_Plate_${plateObjectDataPayload.index}.jpg`;
+            frameAnchorCardNode.id = plateObjectDataPayload.id;
+            frameAnchorCardNode.className = "block relative border border-stone-800 bg-stone-950 p-1.5 rounded-lg shrink-0 w-28 lg:w-full group";
+            
+            frameAnchorCardNode.innerHTML = `
+                <div class="relative overflow-hidden rounded bg-black aspect-video">
+                    <img src="${plateObjectDataPayload.dataUrl}" class="w-full h-full object-cover">
+                </div>
+                <div class="mt-1 text-[8px] font-mono-retro text-stone-500 text-center">
+                    PLATE_${String(plateObjectDataPayload.index).padStart(3, '0')} (DOWNLOAD)
+                </div>
+            `;
+
+            if (prependInsertModeFlag) {
+                archivalGalleryContainer.insertBefore(frameAnchorCardNode, archivalGalleryContainer.firstChild);
+            } else {
+                archivalGalleryContainer.appendChild(frameAnchorCardNode);
+            }
+        }
+
+        function updateUIAnalyticsCountersDisplay() {
+            const len = internalDatabaseStorageCache.length;
+            lblTelemetryCounter.innerText = `${len} FILMS`;
+            lblGalleryCounter.innerText = `${len} processed`;
+            if (len === 0 && galleryPlaceholderElement) {
+                archivalGalleryContainer.innerHTML = "";
+                archivalGalleryContainer.appendChild(galleryPlaceholderElement);
+            }
+        }
+
+        function commitDatabaseEntriesToLocalStorageMemory() {
+            try {
+                localStorage.setItem('HACIENDA_MOBILE_STORAGE', JSON.stringify(internalDatabaseStorageCache));
+                localStorage.setItem('HACIENDA_MOBILE_COUNTER', totalCapturedPlatesCount);
+            } catch (e) { console.error(e); }
+        }
+
+        function restoreDatabaseCachedFiles() {
+            try {
+                const cache = localStorage.getItem('HACIENDA_MOBILE_STORAGE');
+                const count = localStorage.getItem('HACIENDA_MOBILE_COUNTER');
+                if (count) totalCapturedPlatesCount = parseInt(count, 10);
+                if (cache) {
+                    internalDatabaseStorageCache = JSON.parse(cache);
+                    for (let i = internalDatabaseStorageCache.length - 1; i >= 0; i--) {
+                        injectImageNodeToApplicationGalleryStrip(internalDatabaseStorageCache[i], false);
+                    }
+        }
+                updateUIAnalyticsCountersDisplay();
+            } catch (e) { console.error(e); }
+        }
+
+        function flushApplicationCache() {
+            if (confirm("Burahin ang lahat ng nakasulat sa gallery?")) {
+                localStorage.removeItem('HACIENDA_MOBILE_STORAGE');
+                localStorage.removeItem('HACIENDA_MOBILE_COUNTER');
+                internalDatabaseStorageCache = [];
+                totalCapturedPlatesCount = 0;
+                archivalGalleryContainer.innerHTML = "";
+                updateUIAnalyticsCountersDisplay();
+            }
+        }
+    </script>
+</body>
+</html>
+        
