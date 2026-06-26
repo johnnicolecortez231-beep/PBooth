@@ -4,594 +4,249 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Hacienda 1898 - Photographic Studio & Retro Booth Dashboard</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Special+Elite&display=swap');
-        
         .font-vintage { font-family: 'Special Elite', Georgia, serif; }
         .font-mono-retro { font-family: 'Courier Prime', monospace; }
-
-        /* Custom Processing Layer Overlays */
-        .vignette-heavy {
-            background: radial-gradient(circle, transparent 20%, rgba(12,10,9,0.4) 60%, rgba(4,4,3,0.98) 100%);
-        }
-        
+        .vignette-heavy { background: radial-gradient(circle, transparent 20%, rgba(12,10,9,0.4) 60%, rgba(4,4,3,0.98) 100%); }
         .scanlines {
-            background: linear-gradient(
-                rgba(18, 16, 16, 0) 50%, 
-                rgba(0, 0, 0, 0.25) 50%
-            ), linear-gradient(
-                90deg,
-                rgba(255, 0, 0, 0.06),
-                rgba(0, 255, 0, 0.02),
-                rgba(0, 0, 255, 0.06)
-            );
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
             background-size: 100% 4px, 6px 100%;
         }
-
         .noise-heavy {
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-            opacity: 0.08;
-            animation: noise-jitter 0.15s steps(4) infinite;
+            opacity: 0.08; animation: noise-jitter 0.15s steps(4) infinite;
         }
-
         @keyframes noise-jitter {
-            0% { background-position: 0px 0px; }
+            0%, 100% { background-position: 0px 0px; }
             25% { background-position: 10px 20px; }
             50% { background-position: -5px 10px; }
             75% { background-position: 15px -5px; }
-            100% { background-position: 0px 0px; }
         }
-
-        /* Responsive height fixes for mobile addresses bars */
-        .h-screen-safe {
-            height: 100vh;
-            height: 100dvh;
-        }
-
-        ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-track { background: #1c1917; }
-        ::-webkit-scrollbar-thumb { background: #44403c; border-radius: 2px; }
+        .h-screen-safe { height: 100vh; height: 100dvh; }
     </style>
 </head>
-<body class="bg-[#0c0b0a] text-stone-300 h-screen-safe w-screen flex flex-col font-mono-retro overflow-hidden select-none">
+<body class="bg-[#0c0b0a] text-stone-300 h-screen-safe w-screen flex flex-col font-mono-retro overflow-hidden select-none p-2 sm:p-4 justify-between box-border">
 
-    <!-- CRITICAL APPLICATION FRAMEWORK CONTAINER -->
-    <div class="flex flex-col h-full w-full justify-between p-2 sm:p-4 box-border overflow-hidden">
-        
-        <!-- MODULE 1: GLOBAL MONITORING HEADER APPLICATION BAR -->
-        <header class="w-full bg-[#14120f] border border-stone-800 rounded-lg px-3 py-2 flex items-center justify-between shadow-md mb-2 shrink-0">
-            <div class="flex items-center gap-2">
-                <div class="relative flex h-2 w-2">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
-                </div>
-                <div>
-                    <h1 class="text-[10px] sm:text-xs font-bold tracking-widest text-amber-600 uppercase font-vintage">Hacienda 1898 Mobile</h1>
-                    <p class="text-[8px] sm:text-[10px] text-stone-500 hidden xs:block">RESPONSIVE CAMERA CORE v2.5-MOBILE</p>
-                </div>
+    <header class="w-full bg-[#14120f] border border-stone-800 rounded-lg px-3 py-2 flex items-center justify-between shadow-md mb-2 shrink-0">
+        <div class="flex items-center gap-2">
+            <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span></span>
+            <div>
+                <h1 class="text-[10px] sm:text-xs font-bold tracking-widest text-amber-600 uppercase font-vintage">Hacienda 1898 Architecture</h1>
+                <p class="text-[8px] sm:text-[10px] text-stone-500 hidden xs:block">RESPONSIVE CAMERA CORE v2.5-MOBILE</p>
             </div>
-            
-            <div class="flex items-center gap-3 text-[9px] sm:text-[11px]">
-                <div class="hidden md:flex items-center gap-2 border-r border-stone-800 pr-3">
-                    <span class="text-stone-600">AUDIO:</span>
-                    <span id="audio-engine-status" class="text-stone-400 font-bold">STANDBY</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="text-stone-600">SYS_TIME:</span>
-                    <span id="live-clock" class="text-amber-700 font-bold">00:00:00</span>
-                </div>
-            </div>
-        </header>
+        </div>
+        <div class="flex items-center gap-3 text-[9px] sm:text-[11px]">
+            <span class="text-stone-600">SYS_TIME:</span><span id="live-clock" class="text-amber-700 font-bold">00:00:00</span>
+        </div>
+    </header>
 
-        <!-- MODULE 2: WORKSPACE CONTROL AND INTERACTIVE PIPELINE CORE -->
-        <main class="flex-1 w-full flex flex-col lg:flex-row gap-3 overflow-y-auto lg:overflow-hidden min-h-0 pb-16 lg:pb-0">
-            
-            <!-- COLUMN A: LIVE INPUT HARDWARE CONTROLLER & VIEWPORT -->
-            <section class="w-full lg:flex-1 bg-[#14120f] border border-stone-800 rounded-xl p-3 sm:p-4 flex flex-col justify-between shrink-0 lg:shrink min-h-0">
+    <main class="flex-1 w-full flex flex-col lg:flex-row gap-3 overflow-y-auto lg:overflow-hidden min-h-0 pb-16 lg:pb-0">
+        <section class="w-full lg:flex-1 bg-[#14120f] border border-stone-800 rounded-xl p-3 sm:p-4 flex flex-col justify-between shrink-0 lg:shrink min-h-0">
+            <div class="w-full flex justify-between items-center border-b border-stone-900 pb-2 mb-2">
+                <div class="text-[10px] sm:text-xs font-bold tracking-wider text-stone-400 flex items-center gap-1.5">
+                    <span>[VIEWPORT_01]</span><span id="hardware-label" class="text-[8px] sm:text-[10px] text-stone-600 font-normal truncate">-- CHECKING --</span>
+                </div>
+                <button onclick="toggleCameraFacingMode()" class="px-2 py-0.5 text-[8px] sm:text-[9px] font-bold bg-stone-900 border border-stone-700 text-amber-500 rounded cursor-pointer">🔄 SWITCH CAMERA</button>
+            </div>
+
+            <div class="relative w-full aspect-video max-h-[50vh] sm:max-h-none bg-black border border-stone-950 rounded-lg overflow-hidden flex items-center justify-center shadow-2xl">
+                <video id="hardware-stream" autoplay playsinline muted loop class="absolute inset-0 w-full h-full object-cover z-0 scale-x-[-1] transition-all duration-300"></video>
+                <div class="vignette-heavy absolute inset-0 z-10 pointer-events-none mix-blend-multiply"></div>
+                <div id="fx-scanlines" class="scanlines absolute inset-0 z-10 pointer-events-none"></div>
+                <div id="fx-noise" class="noise-heavy absolute inset-0 z-10 pointer-events-none"></div>
                 
-                <!-- VIEWPORT CONSOLE HEADER -->
-                <div class="w-full flex justify-between items-center border-b border-stone-900 pb-2 mb-2">
-                    <div class="text-[10px] sm:text-xs font-bold tracking-wider text-stone-400 flex items-center gap-1.5">
-                        <span>[VIEWPORT_01]</span>
-                        <span id="hardware-label" class="text-[8px] sm:text-[10px] text-stone-600 font-normal truncate max-w-[120px] sm:max-w-none">-- CHECKING --</span>
+                <div class="absolute inset-0 p-2 sm:p-4 flex flex-col justify-between z-20 text-[8px] sm:text-[10px] tracking-widest text-amber-600/70 font-bold">
+                    <div class="flex justify-between items-start">
+                        <span class="bg-black/60 p-1 rounded border border-stone-900">MATRIX: LIVE</span>
+                        <span id="telemetry-filter-label" class="bg-black/60 p-1 rounded border border-stone-900">SILVR_SEPIA_1898</span>
                     </div>
-                    <div class="flex gap-1.5">
-                        <button id="camera-toggle-btn" onclick="toggleCameraFacingMode()" class="px-2 py-0.5 text-[8px] sm:text-[9px] font-bold bg-stone-900 hover:bg-stone-800 border border-stone-700 text-amber-500 rounded flex items-center gap-1 cursor-pointer">
-                            🔄 <span>SWITCH CAMERA</span>
-                        </button>
+                    <div class="flex justify-between items-end">
+                        <span id="telemetry-resolution" class="bg-black/60 p-1 rounded border border-stone-900 text-stone-500">RAW: 640x480</span>
+                        <span id="telemetry-counter" class="bg-black/60 p-1 rounded border border-stone-900">0 FILMS</span>
                     </div>
                 </div>
+                <div id="flash-overlay" class="absolute inset-0 bg-white opacity-0 z-40 pointer-events-none transition-opacity duration-75"></div>
+            </div>
 
-                <!-- OPTICAL LENS VIEWPORT MATRIX SCREEN (Adaptive Height for Mobile Aspect Ratios) -->
-                <div class="relative w-full aspect-video max-h-[50vh] sm:max-h-none bg-black border border-stone-950 rounded-lg overflow-hidden flex items-center justify-center group shadow-2xl">
-                    
-                    <!-- Hardware Video Node Stream -->
-                    <video id="hardware-stream" autoplay playsinline class="absolute inset-0 w-full h-full object-cover z-0 scale-x-[-1] transition-all duration-300"></video>
-                    
-                    <!-- Dynamic Web Graphics Processing Layer Systems -->
-                    <div class="vignette-heavy absolute inset-0 z-10 pointer-events-none mix-blend-multiply"></div>
-                    <div id="fx-scanlines" class="scanlines absolute inset-0 z-10 pointer-events-none opacity-100"></div>
-                    <div id="fx-noise" class="noise-heavy absolute inset-0 z-10 pointer-events-none"></div>
-                    
-                    <!-- INTERNAL GRID GRAPHICS AND RETICLE TARGET -->
-                    <div class="absolute inset-0 z-20 pointer-events-none border border-stone-900/20 p-2">
-                        <div class="w-full h-full relative flex flex-col justify-between">
-                            <div class="w-full flex justify-between border-b border-stone-900/10 h-1/3">
-                                <div class="border-r border-stone-900/10 w-1/3"></div>
-                                <div class="border-r border-stone-900/10 w-1/3"></div>
-                            </div>
-                            <div class="w-full flex justify-between border-b border-stone-900/10 h-1/3">
-                                <div class="border-r border-stone-900/10 w-1/3"></div>
-                                <div class="border-r border-stone-900/10 w-1/3"></div>
-                            </div>
-                        </div>
-                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center text-stone-500/30 font-light text-2xl">
-                            <span>[</span><span class="text-[10px] px-1.5 opacity-25">+</span><span>]</span>
-                        </div>
-                    </div>
-
-                    <!-- ON-SCREEN TELEMETRY OVERLAY DATA DISPLAY -->
-                    <div class="absolute inset-0 p-2 sm:p-4 flex flex-col justify-between z-20 text-[8px] sm:text-[10px] tracking-widest text-amber-600/70 font-bold font-mono-retro">
-                        <div class="flex justify-between items-start">
-                            <div class="bg-black/60 backdrop-blur-xs p-1 rounded border border-stone-900">
-                                <div class="flex items-center gap-1">
-                                    <span class="w-1 h-1 rounded-full bg-red-600 animate-pulse"></span>
-                                    <span>MATRIX: LIVE</span>
-                                </div>
-                            </div>
-                            <div class="bg-black/60 backdrop-blur-xs p-1 rounded border border-stone-900 text-right">
-                                <div id="telemetry-filter-label">MATTING: RAW EDGE</div>
-                            </div>
-                        </div>
-                        
-                        <div class="flex justify-between items-end">
-                            <div class="bg-black/60 backdrop-blur-xs p-1 rounded border border-stone-900">
-                                <div id="telemetry-resolution" class="text-stone-500 text-[7px] sm:text-[9px]">RAW: 640x480</div>
-                            </div>
-                            <div class="bg-black/60 backdrop-blur-xs p-1 rounded border border-stone-900 text-right">
-                                <div id="telemetry-counter">0 FILMS</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- APPLICATION FLASH OVERLAY PANEL LAYER -->
-                    <div id="flash-overlay" class="absolute inset-0 bg-white opacity-0 z-40 pointer-events-none transition-opacity duration-75"></div>
+            <button onclick="executeImageCaptureSequence()" class="w-full mt-3 py-3 bg-gradient-to-r from-amber-950/50 to-amber-900/40 border border-amber-800 text-amber-200 text-xs font-bold tracking-widest rounded-lg cursor-pointer">📸 KUMUHA NG LITRATO</button>
+        </section>
+        
+        <section class="w-full lg:w-[320px] bg-[#14120f] border border-stone-800 rounded-xl p-4 flex flex-col justify-between shrink-0 space-y-4">
+            <div class="space-y-3">
+                <div class="border-b border-stone-900 pb-1.5"><h2 class="text-xs font-bold text-stone-400 tracking-widest uppercase font-vintage">Tuning Controls</h2></div>
+                <div class="space-y-1">
+                    <label class="text-[9px] text-stone-500 font-bold block">PRESET MATRICES</label>
+                    <select id="control-filter-formula" onchange="synchronizeProcessorSettings()" class="w-full bg-[#0c0b0a] border border-stone-800 rounded px-2 py-1.5 text-xs text-amber-600 font-mono-retro">
+                        <option value="daguerreotype">DAGUERREOTYPE (1898 SEPIA)</option>
+                        <option value="noir">1920S NOIR (HIGH CONTRAST)</option>
+                        <option value="cyanotype">CYANOTYPE (BLUE PRINT)</option>
+                        <option value="faded-archive">FADED ARCHIVE</option>
+                        <option value="raw-bypass">RAW MONITOR BYPASS</option>
+                    </select>
                 </div>
-
-                <!-- SHUTTER TRIGGERS AND SHORTCUTS INSTRUCTIONS BOARD -->
-                <div class="w-full mt-3 flex gap-2">
-                    <button id="trigger-shutter-btn" onclick="executeImageCaptureSequence()" class="flex-1 py-3 bg-gradient-to-r from-amber-950/50 to-amber-900/40 hover:from-amber-900 border border-amber-800 text-amber-200 text-xs font-bold tracking-widest rounded-lg transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2">
-                        <span>📸</span>
-                        <span>KUMUHA NG LITRATO</span>
-                    </button>
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[9px]"><span class="text-stone-500">EXPOSURE GAIN</span><span id="val-brightness" class="text-amber-600 font-bold">95%</span></div>
+                    <input type="range" id="slider-brightness" min="50" max="150" value="95" oninput="synchronizeProcessorSettings()" class="w-full accent-amber-700 bg-stone-900 h-1 rounded">
                 </div>
-            </section>
-            
-            <!-- COLUMN B: PIPELINE PARAMETERS ADJUSTMENT PANEL -->
-            <section class="w-full lg:w-[320px] bg-[#14120f] border border-stone-800 rounded-xl p-4 flex flex-col justify-between shrink-0">
-                <div class="space-y-4">
-                    <div class="border-b border-stone-900 pb-1.5">
-                        <h2 class="text-xs font-bold text-stone-400 tracking-widest uppercase font-vintage">Tuning Controls</h2>
-                    </div>
-
-                    <!-- SLIDER CONTROLLER PARAMETERS -->
-                    <div class="space-y-3">
-                        <div class="space-y-1">
-                            <label class="text-[9px] text-stone-500 font-bold tracking-wider block">PRESET MATRICES</label>
-                            <select id="control-filter-formula" onchange="synchronizeProcessorSettings()" class="w-full bg-[#0c0b0a] border border-stone-800 rounded px-2 py-1.5 text-xs text-amber-600 font-mono-retro">
-                                <option value="daguerreotype">DAGUERREOTYPE (1898 SEPIA)</option>
-                                <option value="noir">1920S NOIR (HIGH CONTRAST)</option>
-                                <option value="cyanotype">CYANOTYPE (BLUE PRINT)</option>
-                                <option value="faded-archive">FADED ARCHIVE</option>
-                                <option value="raw-bypass">RAW MONITOR BYPASS</option>
-                            </select>
-                        </div>
-
-                        <div class="space-y-0.5">
-                            <div class="flex justify-between text-[9px]">
-                                <span class="text-stone-500">EXPOSURE GAIN</span>
-                                <span id="val-brightness" class="text-amber-600 font-bold">100%</span>
-                            </div>
-                            <input type="range" id="slider-brightness" min="50" max="150" value="95" oninput="synchronizeProcessorSettings()" class="w-full accent-amber-700 bg-stone-900 h-1 rounded">
-                        </div>
-
-                        <div class="space-y-0.5">
-                            <div class="flex justify-between text-[9px]">
-                                <span class="text-stone-500">SILVER DENSITY</span>
-                                <span id="val-contrast" class="text-amber-600 font-bold">120%</span>
-                            </div>
-                            <input type="range" id="slider-contrast" min="70" max="200" value="125" oninput="synchronizeProcessorSettings()" class="w-full accent-amber-700 bg-stone-900 h-1 rounded">
-                        </div>
-
-                        <div class="space-y-0.5">
-                            <div class="flex justify-between text-[9px]">
-                                <span class="text-stone-500">CHROMATIC SATURATION</span>
-                                <span id="val-saturation" class="text-amber-600 font-bold">85%</span>
-                            </div>
-                            <input type="range" id="slider-saturation" min="0" max="150" value="80" oninput="synchronizeProcessorSettings()" class="w-full accent-amber-700 bg-stone-900 h-1 rounded">
-                        </div>
-
-                        <div class="space-y-0.5">
-                            <div class="flex justify-between text-[9px]">
-                                <span class="text-stone-500">GRAIN JITTER</span>
-                                <span id="val-grain" class="text-amber-600 font-bold">8%</span>
-                            </div>
-                            <input type="range" id="slider-grain" min="0" max="20" value="8" oninput="synchronizeProcessorSettings()" class="w-full accent-amber-700 bg-stone-900 h-1 rounded">
-                        </div>
-
-                        <div class="space-y-0.5">
-                            <div class="flex justify-between text-[9px]">
-                                <span class="text-stone-500">SCANLINE OPACITY</span>
-                                <span id="val-scanlines" class="text-amber-600 font-bold">40%</span>
-                            </div>
-                            <input type="range" id="slider-scanlines" min="0" max="100" value="40" oninput="synchronizeProcessorSettings()" class="w-full accent-amber-700 bg-stone-900 h-1 rounded">
-                        </div>
-                    </div>
-
-                    <!-- WATERMARK EDITOR -->
-                    <div class="border-t border-stone-900 pt-2 space-y-1.5">
-                        <input type="text" id="input-stamp-main" value="HACIENDA 1898" placeholder="Primary Label" oninput="synchronizeProcessorSettings()" class="w-full bg-[#0c0b0a] border border-stone-800 rounded px-2 py-1 text-xs text-stone-300">
-                        <input type="text" id="input-stamp-sub" value="SANTA CLARA STUDIO" placeholder="Secondary Label" oninput="synchronizeProcessorSettings()" class="w-full bg-[#0c0b0a] border border-stone-800 rounded px-2 py-1 text-xs text-stone-400">
-                        <div class="flex items-center gap-2 pt-0.5">
-                            <input type="checkbox" id="checkbox-timestamp" checked onchange="synchronizeProcessorSettings()" class="accent-amber-700 rounded">
-                            <span class="text-[9px] text-stone-500">Isama ang kasaysayang petsa</span>
-                        </div>
-                    </div>
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[9px]"><span class="text-stone-500">SILVER DENSITY</span><span id="val-contrast" class="text-amber-600 font-bold">125%</span></div>
+                    <input type="range" id="slider-contrast" min="70" max="200" value="125" oninput="synchronizeProcessorSettings()" class="w-full accent-amber-700 bg-stone-900 h-1 rounded">
                 </div>
-
-                <div class="pt-3 mt-3 border-t border-stone-900">
-                    <button onclick="flushApplicationCache()" class="w-full py-1.5 bg-stone-950 border border-stone-900 text-stone-500 hover:text-red-400 text-[9px] font-bold rounded tracking-widest uppercase">
-                        🧼 FLUSH MEMORY CACHE
-                    </button>
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[9px]"><span class="text-stone-500">CHROMATIC SATURATION</span><span id="val-saturation" class="text-amber-600 font-bold">80%</span></div>
+                    <input type="range" id="slider-saturation" min="0" max="150" value="80" oninput="synchronizeProcessorSettings()" class="w-full accent-amber-700 bg-stone-900 h-1 rounded">
                 </div>
-            </section>
-
-            <!-- COLUMN C: ARCHIVAL GALLERY STRIP -->
-            <section class="w-full lg:w-[240px] bg-[#14120f] border border-stone-800 rounded-xl p-4 flex flex-col justify-between shrink-0 lg:overflow-hidden min-h-[180px] lg:min-h-0">
-                <div class="w-full h-full flex flex-col lg:overflow-hidden">
-                    <div class="border-b border-stone-900 pb-1.5 mb-2 shrink-0">
-                        <h2 class="text-xs font-bold text-stone-400 tracking-widest uppercase font-vintage">Archival Strip</h2>
-                        <p id="gallery-counter-label" class="text-[8px] text-stone-600">0 plates processed</p>
-                    </div>
-
-                    <!-- SCROLLABLE GALLERY STACKS -->
-                    <div id="archival-gallery" class="flex flex-row lg:flex-col gap-3 overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto flex-1 p-0.5 min-h-0 items-center lg:items-start">
-                        <div id="gallery-placeholder" class="text-center py-6 px-2 border border-dashed border-stone-900 rounded-lg w-full flex flex-col items-center justify-center gap-1">
-                            <span class="text-[9px] text-stone-600 italic">Blangko ang gallery. Kumuha ng larawan sa itaas.</span>
-                        </div>
-                    </div>
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[9px]"><span class="text-stone-500">GRAIN JITTER</span><span id="val-grain" class="text-amber-600 font-bold">8%</span></div>
+                    <input type="range" id="slider-grain" min="0" max="20" value="8" oninput="synchronizeProcessorSettings()" class="w-full accent-amber-700 bg-stone-900 h-1 rounded">
                 </div>
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[9px]"><span class="text-stone-500">SCANLINE OPACITY</span><span id="val-scanlines" class="text-amber-600 font-bold">40%</span></div>
+                    <input type="range" id="slider-scanlines" min="0" max="100" value="40" oninput="synchronizeProcessorSettings()" class="w-full accent-amber-700 bg-stone-900 h-1 rounded">
+                </div>
+                <div class="border-t border-stone-900 pt-2 space-y-1.5">
+                    <input type="text" id="input-stamp-main" value="HACIENDA 1898" oninput="synchronizeProcessorSettings()" class="w-full bg-[#0c0b0a] border border-stone-800 rounded px-2 py-1 text-xs text-stone-300">
+                    <input type="text" id="input-stamp-sub" value="SANTA CLARA STUDIO" oninput="synchronizeProcessorSettings()" class="w-full bg-[#0c0b0a] border border-stone-800 rounded px-2 py-1 text-xs text-stone-400">
+                </div>
+            </div>
+            <button onclick="flushApplicationCache()" class="w-full py-1.5 bg-stone-950 border border-stone-900 text-stone-500 hover:text-red-400 text-[9px] font-bold rounded tracking-widest uppercase">🧼 FLUSH MEMORY CACHE</button>
+        </section>
 
-                <!-- CORE CALCULATOR CANVAS (HIDDEN) -->
-                <canvas id="processing-pipeline-canvas" width="640" height="480" class="hidden"></canvas>
-            </section>
-        </main>
+        <section class="w-full lg:w-[240px] bg-[#14120f] border border-stone-800 rounded-xl p-4 flex flex-col justify-between shrink-0 lg:overflow-hidden min-h-[180px] lg:min-h-0">
+            <div class="w-full h-full flex flex-col lg:overflow-hidden">
+                <div class="border-b border-stone-900 pb-1.5 mb-2 shrink-0">
+                    <h2 class="text-xs font-bold text-stone-400 tracking-widest uppercase font-vintage">Archival Strip</h2>
+                    <p id="gallery-counter-label" class="text-[8px] text-stone-600">0 plates processed</p>
+                </div>
+                <div id="archival-gallery" class="flex flex-row lg:flex-col gap-3 overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto flex-1 p-0.5 min-h-0 items-center lg:items-start">
+                    <div id="gallery-placeholder" class="text-center py-6 px-2 border border-dashed border-stone-900 rounded-lg w-full text-[9px] text-stone-600 italic">Blangko ang gallery.</div>
+                </div>
+            </div>
+            <canvas id="processing-pipeline-canvas" width="640" height="480" class="hidden"></canvas>
+        </section>
+    </main>
 
-        <!-- MODULE 3: SYSTEM FOOTER METRICS -->
-        <footer class="w-full bg-[#0c0b0a] border-t border-stone-900 text-[8px] sm:text-[10px] text-stone-600 pt-1.5 flex justify-between items-center shrink-0 tracking-wider">
-            <div>VANILLA MOBILE ECOSYSTEM FRAMEWORK</div>
-            <div id="filter-badge" class="text-amber-700 font-bold">DAGUERREOTYPE</div>
-        </footer>
-    </div>
+    <footer class="w-full bg-[#0c0b0a] border-t border-stone-900 text-[8px] sm:text-[10px] text-stone-600 pt-1.5 flex justify-between items-center shrink-0 tracking-wider">
+        <div>VANILLA MOBILE ECOSYSTEM FRAMEWORK</div><div id="filter-badge" class="text-amber-700 font-bold">DAGUERREOTYPE</div>
+    </footer>
 
-    <!-- MAIN INTERACTIVE ARCHITECTURE ENGINE OBJECT ENVIRONMENT -->
     <script>
-        const hardwareStreamNode = document.getElementById('hardware-stream');
-        const processingCanvasNode = document.getElementById('processing-pipeline-canvas');
-        const canvasRenderingContext = processingCanvasNode.getContext('2d');
-        const flashOverlayElement = document.getElementById('flash-overlay');
-        const archivalGalleryContainer = document.getElementById('archival-gallery');
-        const galleryPlaceholderElement = document.getElementById('gallery-placeholder');
-        
-        const controlFilterFormula = document.getElementById('control-filter-formula');
-        const sliderBrightness = document.getElementById('slider-brightness');
-        const sliderContrast = document.getElementById('slider-contrast');
-        const sliderSaturation = document.getElementById('slider-saturation');
-        const sliderGrain = document.getElementById('slider-grain');
-        const sliderScanlines = document.getElementById('slider-scanlines');
-        
-        const inputStampMain = document.getElementById('input-stamp-main');
-        const inputStampSub = document.getElementById('input-stamp-sub');
-        const checkboxTimestamp = document.getElementById('checkbox-timestamp');
+        const hardwareStreamNode = document.getElementById('hardware-stream'), processingCanvasNode = document.getElementById('processing-pipeline-canvas');
+        const canvasRenderingContext = processingCanvasNode.getContext('2d'), flashOverlayElement = document.getElementById('flash-overlay');
+        const archivalGalleryContainer = document.getElementById('archival-gallery'), galleryPlaceholderElement = document.getElementById('gallery-placeholder');
+        const controlFilterFormula = document.getElementById('control-filter-formula'), sliderBrightness = document.getElementById('slider-brightness'), sliderContrast = document.getElementById('slider-contrast'), sliderSaturation = document.getElementById('slider-saturation'), sliderGrain = document.getElementById('slider-grain'), sliderScanlines = document.getElementById('slider-scanlines');
+        const inputStampMain = document.getElementById('input-stamp-main'), inputStampSub = document.getElementById('input-stamp-sub');
+        const txtBrightness = document.getElementById('val-brightness'), txtContrast = document.getElementById('val-contrast'), txtSaturation = document.getElementById('val-saturation'), txtGrain = document.getElementById('val-grain'), txtScanlines = document.getElementById('val-scanlines');
+        const lblLiveClock = document.getElementById('live-clock'), lblHardwareLabel = document.getElementById('hardware-label'), lblTelemetryFilter = document.getElementById('telemetry-filter-label'), lblTelemetryCounter = document.getElementById('telemetry-counter'), lblGalleryCounter = document.getElementById('gallery-counter-label'), lblFilterBadge = document.getElementById('filter-badge');
+        const layerScanlines = document.getElementById('fx-scanlines'), layerNoise = document.getElementById('fx-noise');
 
-        const txtBrightness = document.getElementById('val-brightness');
-        const txtContrast = document.getElementById('val-contrast');
-        const txtSaturation = document.getElementById('val-saturation');
-        const txtGrain = document.getElementById('val-grain');
-        const txtScanlines = document.getElementById('val-scanlines');
-        
-        const lblLiveClock = document.getElementById('live-clock');
-        const lblHardwareLabel = document.getElementById('hardware-label');
-        const lblTelemetryFilter = document.getElementById('telemetry-filter-label');
-        const lblTelemetryCounter = document.getElementById('telemetry-counter');
-        const lblGalleryCounter = document.getElementById('gallery-counter-label');
-        const lblFilterBadge = document.getElementById('filter-badge');
-
-        const layerScanlines = document.getElementById('fx-scanlines');
-        const layerNoise = document.getElementById('fx-noise');
-
-        let totalCapturedPlatesCount = 0;
-        let internalDatabaseStorageCache = [];
-        let currentFacingMode = "user"; // State tracker para sa Mobile Front/Back dynamic toggle
-        let activeMediaStream = null;
+        let totalCapturedPlatesCount = 0, internalDatabaseStorageCache = [], currentFacingMode = "user", activeMediaStream = null;
 
         window.addEventListener('DOMContentLoaded', () => {
-            initializeSystemClockRuntime();
-            establishHardwareVideoCaptureChannel();
-            synchronizeProcessorSettings();
-            restoreDatabaseCachedFiles();
-            configureGlobalKeyboardListeners();
+            setInterval(() => { lblLiveClock.innerText = new Date().toTimeString().split(' ')[0]; }, 1000);
+            establishHardwareVideoCaptureChannel(); synchronizeProcessorSettings(); restoreDatabaseCachedFiles();
+            window.addEventListener('keydown', e => { if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); executeImageCaptureSequence(); } });
         });
 
-        function initializeSystemClockRuntime() {
-            setInterval(() => {
-                const currentDate = new Date();
-                lblLiveClock.innerText = currentDate.toTimeString().split(' ')[0];
-            }, 1000);
-        }
-function establishHardwareVideoCaptureChannel() {
-            if (activeMediaStream) {
-                activeMediaStream.getTracks().forEach(track => track.stop());
-            }
-
+        function establishHardwareVideoCaptureChannel() {
+            if (activeMediaStream) activeMediaStream.getTracks().forEach(track => track.stop());
             if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                const constraintConfiguration = {
-                    video: {
-                        width: { ideal: 640 },
-                        height: { ideal: 480 },
-                        facingMode: currentFacingMode
-                    },
-                    audio: false
-                };
-
-                navigator.mediaDevices.getUserMedia(constraintConfiguration)
-                    .then(mediaStreamPayload => {
-                        activeMediaStream = mediaStreamPayload;
-                        hardwareStreamNode.srcObject = mediaStreamPayload;
-                        
-                        // I-mirror lang ang video kapag Selfie Camera (user mode) ang gamit
-                        if (currentFacingMode === "user") {
-                            hardwareStreamNode.style.transform = "scaleX(-1)";
-                        } else {
-                            hardwareStreamNode.style.transform = "none";
-                        }
-
+                navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: currentFacingMode }, audio: false })
+                    .then(payload => {
+                        activeMediaStream = payload; hardwareStreamNode.srcObject = payload;
+                        hardwareStreamNode.style.transform = (currentFacingMode === "user") ? "scaleX(-1)" : "none";
                         lblHardwareLabel.innerText = `ACTIVE: ${currentFacingMode.toUpperCase()}_CAM`;
-                        
-                        const trackSettings = mediaStreamPayload.getVideoTracks()[0].getSettings();
-                        if(trackSettings && trackSettings.width) {
-                            document.getElementById('telemetry-resolution').innerText = `RAW: ${trackSettings.width}x${trackSettings.height}`;
-                        }
-                    })
-                    .catch(hardwareInterlockFault => {
-                        console.error(hardwareInterlockFault);
-                        lblHardwareLabel.innerText = "HARDWARE VIRTUALIZED FALLBACK";
-                    });
+                        hardwareStreamNode.onloadedmetadata = () => { hardwareStreamNode.play().catch(e => console.log(e)); };
+                        const settings = payload.getVideoTracks()[0].getSettings();
+                        if(settings?.width) document.getElementById('telemetry-resolution').innerText = `RAW: ${settings.width}x${settings.height}`;
+                    }).catch(e => { console.error(e); lblHardwareLabel.innerText = "HARDWARE ERROR"; });
             }
-}
-        function toggleCameraFacingMode() {
-            currentFacingMode = (currentFacingMode === "user") ? "environment" : "user";
-            establishHardwareVideoCaptureChannel();
         }
+
+        function toggleCameraFacingMode() { currentFacingMode = (currentFacingMode === "user") ? "environment" : "user"; establishHardwareVideoCaptureChannel(); }
 
         function synchronizeProcessorSettings() {
-            const brightness = sliderBrightness.value;
-            const contrast = sliderContrast.value;
-            const saturation = sliderSaturation.value;
-            const grainValue = sliderGrain.value;
-            const scanlineOpacity = sliderScanlines.value;
-            const selectedFormula = controlFilterFormula.value;
-
-            txtBrightness.innerText = `${brightness}%`;
-            txtContrast.innerText = `${contrast}%`;
-            txtSaturation.innerText = `${saturation}%`;
-            txtGrain.innerText = `${grainValue}%`;
-            txtScanlines.innerText = `${scanlineOpacity}%`;
-
-            layerScanlines.style.opacity = (scanlineOpacity / 100);
-            layerNoise.style.opacity = (grainValue / 100);
-
-            let cssFilterConstructValue = "";
-            lblFilterBadge.innerText = selectedFormula.toUpperCase();
-
-            switch(selectedFormula) {
-                case 'daguerreotype':
-                    cssFilterConstructValue = `sepia(0.85) brightness(${brightness / 100}) contrast(${contrast / 100}) saturate(${saturation / 100}) hue-rotate(-10deg)`;
-                    lblTelemetryFilter.innerText = "SILVR_SEPIA_1898";
-                    break;
-                case 'noir':
-                    cssFilterConstructValue = `grayscale(1) brightness(${brightness / 100}) contrast(${(contrast / 100) * 1.3})`;
-                    lblTelemetryFilter.innerText = "MONO_NOIR_1920";
-                    break;
-                case 'cyanotype':
-                    cssFilterConstructValue = `sepia(0.6) hue-rotate(190deg) saturate(${(saturation / 100) * 1.3}) brightness(${brightness / 100})`;
-                    lblTelemetryFilter.innerText = "CYANOTYPE_1842";
-                    break;
-                case 'faded-archive':
-                    cssFilterConstructValue = `contrast(${(contrast / 100) * 0.8}) saturate(${(saturation / 100) * 0.5}) sepia(0.15)`;
-                    lblTelemetryFilter.innerText = "FADED_ARCHIVE";
-                    break;
-                case 'raw-bypass':
-                    cssFilterConstructValue = "none";
-                    lblTelemetryFilter.innerText = "RAW_BYPASS";
-                    break;
-            }
-            hardwareStreamNode.style.filter = cssFilterConstructValue;
-        }
-
-        function configureGlobalKeyboardListeners() {
-            window.addEventListener('keydown', e => {
-                if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
-                    e.preventDefault();
-                    executeImageCaptureSequence();
-                }
-            });
+            const b = sliderBrightness.value, c = sliderContrast.value, s = sliderSaturation.value, g = sliderGrain.value, sl = sliderScanlines.value, formula = controlFilterFormula.value;
+            txtBrightness.innerText = b+'%'; txtContrast.innerText = c+'%'; txtSaturation.innerText = s+'%'; txtGrain.innerText = g+'%'; txtScanlines.innerText = sl+'%';
+            layerScanlines.style.opacity = sl / 100; layerNoise.style.opacity = g / 100; lblFilterBadge.innerText = formula.toUpperCase();
+            
+            let f = "none";
+            if (formula === 'daguerreotype') { f = `sepia(0.85) brightness(${b/100}) contrast(${c/100}) saturate(${s/100}) hue-rotate(-10deg)`; lblTelemetryFilter.innerText = "SILVR_SEPIA_1898"; }
+            else if (formula === 'noir') { f = `grayscale(1) brightness(${b/100}) contrast(${(c/100)*1.3})`; lblTelemetryFilter.innerText = "MONO_NOIR_1920"; }
+            else if (formula === 'cyanotype') { f = `sepia(0.6) hue-rotate(190deg) saturate(${(s/100)*1.3}) brightness(${b/100})`; lblTelemetryFilter.innerText = "CYANOTYPE_1842"; }
+            else if (formula === 'faded-archive') { f = `contrast(${(c/100)*0.8}) saturate(${(s/100)*0.5}) sepia(0.15)`; lblTelemetryFilter.innerText = "FADED_ARCHIVE"; }
+            else { lblTelemetryFilter.innerText = "RAW_BYPASS"; }
+            hardwareStreamNode.style.filter = f;
         }
 
         function executeImageCaptureSequence() {
-            flashOverlayElement.style.opacity = '1';
-            setTimeout(() => { flashOverlayElement.style.opacity = '0'; }, 110);
-
+            flashOverlayElement.style.opacity = '1'; setTimeout(() => { flashOverlayElement.style.opacity = '0'; }, 110);
             if (!canvasRenderingContext) return;
-            canvasRenderingContext.clearRect(0, 0, processingCanvasNode.width, processingCanvasNode.height);
-
-            canvasRenderingContext.save();
-            // Pantay na pag-mirror base sa anong camera window mode ang active sa phone
-            if (currentFacingMode === "user") {
-                canvasRenderingContext.translate(processingCanvasNode.width, 0);
-                canvasRenderingContext.scale(-1, 1);
-            }
-            
-            try {
-                canvasRenderingContext.drawImage(hardwareStreamNode, 0, 0, processingCanvasNode.width, processingCanvasNode.height);
-            } catch (e) {
-                canvasRenderingContext.fillStyle = "#1c1917";
-                canvasRenderingContext.fillRect(0,0, processingCanvasNode.width, processingCanvasNode.height);
-            }
+            canvasRenderingContext.clearRect(0, 0, 640, 480); canvasRenderingContext.save();
+            if (currentFacingMode === "user") { canvasRenderingContext.translate(640, 0); canvasRenderingContext.scale(-1, 1); }
+            try { canvasRenderingContext.drawImage(hardwareStreamNode, 0, 0, 640, 480); } catch (e) { canvasRenderingContext.fillStyle = "#1c1917"; canvasRenderingContext.fillRect(0,0,640,480); }
             canvasRenderingContext.restore();
 
-            let targetImageBitmapData = canvasRenderingContext.getImageData(0, 0, processingCanvasNode.width, processingCanvasNode.height);
-            let pixelDataBufferChannel = targetImageBitmapData.data;
-            const lengthBuffer = pixelDataBufferChannel.length;
+            let imgData = canvasRenderingContext.getImageData(0, 0, 640, 480), buf = imgData.data, formula = controlFilterFormula.value;
+            const bMod = sliderBrightness.value / 100, cMod = sliderContrast.value / 100, grain = sliderGrain.value;
 
-            const userBrightnessMod = parseFloat(sliderBrightness.value) / 100;
-            const userContrastMod = parseFloat(sliderContrast.value) / 100;
-            const selectedFormulaCode = controlFilterFormula.value;
-            const randomGrainIntensity = parseFloat(sliderGrain.value);
-
-            for (let pointerOffset = 0; pointerOffset < lengthBuffer; pointerOffset += 4) {
-                let r = pixelDataBufferChannel[pointerOffset];
-                let g = pixelDataBufferChannel[pointerOffset + 1];
-                let b = pixelDataBufferChannel[pointerOffset + 2];
-
-                if (selectedFormulaCode === 'daguerreotype') {
-                    let tr = (r * 0.393) + (g * 0.769) + (b * 0.189);
-                    let tg = (r * 0.349) + (g * 0.686) + (b * 0.168);
-                    let tb = (r * 0.272) + (g * 0.534) + (b * 0.131);
-                    r = tr; g = tg; b = tb;
-                } else if (selectedFormulaCode === 'noir') {
-                    let gray = (r * 0.299) + (g * 0.587) + (b * 0.114);
-                    r = gray; g = gray; b = gray;
-                } else if (selectedFormulaCode === 'cyanotype') {
-                    let gray = (r * 0.3) + (g * 0.59) + (b * 0.11);
-                    r = gray * 0.2; g = gray * 0.4; b = gray * 0.8;
-        }
-                r *= userBrightnessMod; g *= userBrightnessMod; b *= userBrightnessMod;
-                r = (((r / 255) - 0.5) * userContrastMod + 0.5) * 255;
-                g = (((g / 255) - 0.5) * userContrastMod + 0.5) * 255;
-                b = (((b / 255) - 0.5) * userContrastMod + 0.5) * 255;
-
-                if (randomGrainIntensity > 0) {
-                    let noise = (Math.random() - 0.5) * (randomGrainIntensity * 3);
-                    r += noise; g += noise; b += noise;
-                }
-
-                pixelDataBufferChannel[pointerOffset]     = Math.min(255, Math.max(0, r));
-                pixelDataBufferChannel[pointerOffset + 1] = Math.min(255, Math.max(0, g));
-                pixelDataBufferChannel[pointerOffset + 2] = Math.min(255, Math.max(0, b));
+            for (let i = 0; i < buf.length; i += 4) {
+                let r = buf[i], g = buf[i+1], b = buf[i+2];
+                if (formula === 'daguerreotype') { let tr = (r*0.393)+(g*0.769)+(b*0.189), tg = (r*0.349)+(g*0.686)+(b*0.168), tb = (r*0.272)+(g*0.534)+(b*0.131); r=tr; g=tg; b=tb; }
+                else if (formula === 'noir') { let gray = (r*0.299)+(g*0.587)+(b*0.114); r=gray; g=gray; b=gray; }
+                else if (formula === 'cyanotype') { let gray = (r*0.3)+(g*0.59)+(b*0.11); r=gray*0.2; g=gray*0.4; b=gray*0.8; }
+                
+                r *= bMod; g *= bMod; b *= bMod;
+                r = (((r/255)-0.5)*cMod+0.5)*255; g = (((g/255)-0.5)*cMod+0.5)*255; b = (((b/255)-0.5)*cMod+0.5)*255;
+                if (grain > 0) { let n = (Math.random()-0.5)*(grain*3); r+=n; g+=n; b+=n; }
+                buf[i] = Math.min(255, Math.max(0, r)); buf[i+1] = Math.min(255, Math.max(0, g)); buf[i+2] = Math.min(255, Math.max(0, b));
             }
+            canvasRenderingContext.putImageData(imgData, 0, 0);
+            
+            canvasRenderingContext.fillStyle = "rgba(10, 8, 7, 0.5)"; canvasRenderingContext.fillRect(0, 420, 640, 60);
+            canvasRenderingContext.font = "bold 16px 'Courier New', monospace"; canvasRenderingContext.fillStyle = "rgba(194, 120, 3, 0.8)";
+            canvasRenderingContext.fillText(inputStampMain.value.toUpperCase(), 25, 445);
+            canvasRenderingContext.font = "10px 'Courier New', monospace"; canvasRenderingContext.fillStyle = "rgba(139, 92, 26, 0.7)";
+            canvasRenderingContext.fillText(inputStampSub.value.toUpperCase(), 25, 462);
 
-            canvasRenderingContext.putImageData(targetImageBitmapData, 0, 0);
-            injectGraphicBrandingWatermarksOntoCanvasFrame();
-
-            const processedBase64DataURL = processingCanvasNode.toDataURL('image/jpeg', 0.85);
             totalCapturedPlatesCount++;
-            
-            const plateMetadataPayload = {
-                id: `HACIENDA_PLATE_${Date.now()}`,
-                index: totalCapturedPlatesCount,
-                dataUrl: processedBase64DataURL,
-                timestamp: "APRIL 21, 1898"
-            };
-
-            internalDatabaseStorageCache.unshift(plateMetadataPayload);
-            commitDatabaseEntriesToLocalStorageMemory();
-            injectImageNodeToApplicationGalleryStrip(plateMetadataPayload, true);
-            updateUIAnalyticsCountersDisplay();
+            const payload = { id: `PL_${Date.now()}`, index: totalCapturedPlatesCount, dataUrl: processingCanvasNode.toDataURL('image/jpeg', 0.85) };
+            internalDatabaseStorageCache.unshift(payload); commitToStorage(); injectToGallery(payload, true); updateCounters();
         }
 
-        function injectGraphicBrandingWatermarksOntoCanvasFrame() {
-            canvasRenderingContext.fillStyle = "rgba(10, 8, 7, 0.5)";
-            canvasRenderingContext.fillRect(0, processingCanvasNode.height - 60, processingCanvasNode.width, 60);
-            canvasRenderingContext.font = "bold 16px 'Courier New', monospace";
-            canvasRenderingContext.fillStyle = "rgba(194, 120, 3, 0.8)";
-            canvasRenderingContext.fillText(inputStampMain.value.toUpperCase(), 25, processingCanvasNode.height - 35);
-            canvasRenderingContext.font = "10px 'Courier New', monospace";
-            canvasRenderingContext.fillStyle = "rgba(139, 92, 26, 0.7)";
-            canvasRenderingContext.fillText(inputStampSub.value.toUpperCase(), 25, processingCanvasNode.height - 18);
-                     }
-        function injectImageNodeToApplicationGalleryStrip(plateObjectDataPayload, prependInsertModeFlag = false) {
-            if (galleryPlaceholderElement && galleryPlaceholderElement.parentNode) {
-                galleryPlaceholderElement.remove();
-            }
-
-            const frameAnchorCardNode = document.createElement('a');
-            frameAnchorCardNode.href = plateObjectDataPayload.dataUrl;
-            frameAnchorCardNode.download = `Hacienda_Plate_${plateObjectDataPayload.index}.jpg`;
-            frameAnchorCardNode.id = plateObjectDataPayload.id;
-            frameAnchorCardNode.className = "block relative border border-stone-800 bg-stone-950 p-1.5 rounded-lg shrink-0 w-28 lg:w-full group";
-            
-            frameAnchorCardNode.innerHTML = `
-                <div class="relative overflow-hidden rounded bg-black aspect-video">
-                    <img src="${plateObjectDataPayload.dataUrl}" class="w-full h-full object-cover">
-                </div>
-                <div class="mt-1 text-[8px] font-mono-retro text-stone-500 text-center">
-                    PLATE_${String(plateObjectDataPayload.index).padStart(3, '0')} (DOWNLOAD)
-                </div>
-            `;
-
-            if (prependInsertModeFlag) {
-                archivalGalleryContainer.insertBefore(frameAnchorCardNode, archivalGalleryContainer.firstChild);
-            } else {
-                archivalGalleryContainer.appendChild(frameAnchorCardNode);
-            }
+        function injectToGallery(data, top = false) {
+            if (galleryPlaceholderElement) galleryPlaceholderElement.remove();
+            const a = document.createElement('a'); a.href = data.dataUrl; a.download = `Plate_${data.index}.jpg`; a.id = data.id;
+            a.className = "block relative border border-stone-800 bg-stone-950 p-1.5 rounded-lg shrink-0 w-28 lg:w-full";
+            a.innerHTML = `<div class="relative overflow-hidden rounded bg-black aspect-video"><img src="${data.dataUrl}" class="w-full h-full object-cover"></div><div class="mt-1 text-[8px] text-stone-500 text-center">PLATE_${String(data.index).padStart(3, '0')} (SAVE)</div>`;
+            if (top) archivalGalleryContainer.insertBefore(a, archivalGalleryContainer.firstChild); else archivalGalleryContainer.appendChild(a);
         }
 
-        function updateUIAnalyticsCountersDisplay() {
+        function updateCounters() {
             const len = internalDatabaseStorageCache.length;
-            lblTelemetryCounter.innerText = `${len} FILMS`;
-            lblGalleryCounter.innerText = `${len} processed`;
-            if (len === 0 && galleryPlaceholderElement) {
-                archivalGalleryContainer.innerHTML = "";
-                archivalGalleryContainer.appendChild(galleryPlaceholderElement);
-            }
+            lblTelemetryCounter.innerText = `${len} FILMS`; lblGalleryCounter.innerText = `${len} processed`;
+            if (len === 0 && galleryPlaceholderElement) { archivalGalleryContainer.innerHTML = ""; archivalGalleryContainer.appendChild(galleryPlaceholderElement); }
         }
 
-        function commitDatabaseEntriesToLocalStorageMemory() {
-            try {
-                localStorage.setItem('HACIENDA_MOBILE_STORAGE', JSON.stringify(internalDatabaseStorageCache));
-                localStorage.setItem('HACIENDA_MOBILE_COUNTER', totalCapturedPlatesCount);
-            } catch (e) { console.error(e); }
+        function commitToStorage() {
+            try { localStorage.setItem('H_STORE', JSON.stringify(internalDatabaseStorageCache)); localStorage.setItem('H_COUNT', totalCapturedPlatesCount); } catch(e){}
         }
 
         function restoreDatabaseCachedFiles() {
             try {
-                const cache = localStorage.getItem('HACIENDA_MOBILE_STORAGE');
-                const count = localStorage.getItem('HACIENDA_MOBILE_COUNTER');
+                const cache = localStorage.getItem('H_STORE'), count = localStorage.getItem('H_COUNT');
                 if (count) totalCapturedPlatesCount = parseInt(count, 10);
-                if (cache) {
-                    internalDatabaseStorageCache = JSON.parse(cache);
-                    for (let i = internalDatabaseStorageCache.length - 1; i >= 0; i--) {
-                        injectImageNodeToApplicationGalleryStrip(internalDatabaseStorageCache[i], false);
-                    }
-        }
-                updateUIAnalyticsCountersDisplay();
-            } catch (e) { console.error(e); }
+                if (cache) { internalDatabaseStorageCache = JSON.parse(cache); for (let i = internalDatabaseStorageCache.length-1; i >= 0; i--) injectToGallery(internalDatabaseStorageCache[i]); }
+                updateCounters();
+            } catch(e){}
         }
 
         function flushApplicationCache() {
-            if (confirm("Burahin ang lahat ng nakasulat sa gallery?")) {
-                localStorage.removeItem('HACIENDA_MOBILE_STORAGE');
-                localStorage.removeItem('HACIENDA_MOBILE_COUNTER');
-                internalDatabaseStorageCache = [];
-                totalCapturedPlatesCount = 0;
-                archivalGalleryContainer.innerHTML = "";
-                updateUIAnalyticsCountersDisplay();
-            }
+            if (confirm("Burahin ang gallery?")) { localStorage.removeItem('H_STORE'); localStorage.removeItem('H_COUNT'); internalDatabaseStorageCache = []; totalCapturedPlatesCount = 0; archivalGalleryContainer.innerHTML = ""; updateCounters(); }
         }
     </script>
 </body>
 </html>
-        
